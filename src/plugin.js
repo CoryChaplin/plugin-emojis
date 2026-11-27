@@ -1,5 +1,5 @@
-/* global kiwi:true */
-
+// Loaded by entry.js. `vue` is resolved by Kiwi's import map to Kiwi's own Vue runtime.
+import { nextTick } from 'vue';
 import { EmojiIndex } from 'emoji-mart-vue-fast/src';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
 import EmojiData from 'emoji-mart-vue-fast/data/all.json';
@@ -7,7 +7,7 @@ import EmojiPicker from './components/EmojiPicker.vue';
 import * as config from './config.js';
 import * as EmojiProvider from './libs/EmojiProvider.js';
 
-kiwi.plugin('emojis', (kiwi) => {
+export default function emojisPlugin(kiwi) {
     config.setDefaults(kiwi);
 
     const emojiIndex = new EmojiIndex(EmojiData, {
@@ -32,10 +32,10 @@ kiwi.plugin('emojis', (kiwi) => {
 
         // Two ticks are required to append the child
         // and start loading the background-image
-        kiwi.Vue.nextTick(() => {
-            kiwi.Vue.nextTick(() => {
+        nextTick(() => {
+            nextTick(() => {
                 document.body.removeChild(img);
             });
         });
     });
-});
+}

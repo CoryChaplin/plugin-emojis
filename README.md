@@ -10,12 +10,18 @@ This plugin requires yarn.
     $ cd plugin-emojis
     $ yarn && yarn build
 
-Copy both built files (`dist/plugin-emojis-prelim.js` and `dist/plugin-emojis.js`) to your kiwi plugins folder.
+This version is a Vue 3 ES module plugin, for the Vue 3 version of Kiwi IRC (which loads `.mjs`
+plugins with `import()` and shares its Vue runtime with them through an import map).
+
+Copy both built files (`dist/plugin-emojis.mjs` and `dist/plugin-emojis-plugin.mjs`) next to each
+other in your kiwi plugins folder. `plugin-emojis.mjs` is small: it only loads
+`plugin-emojis-plugin.mjs` (the picker and emoji data) on non mobile browsers, or when
+`forceShowEmojiPicker` is set.
 
 Next, add the following config parameter to `/your/kiwi/folder/static/config.json`
 
     "plugins": [
-        {"name": "emoji", "url": "static/plugins/plugin-emojis-prelim.js"}
+        {"name": "emoji", "url": "static/plugins/plugin-emojis.mjs"}
     ]
 
 

@@ -1,13 +1,16 @@
 /* global kiwi:true */
 
+// Replaces the exports of Kiwi's libs/EmojiProvider of the same name (see plugin.js). Kiwi replaces
+// them in place, so every Kiwi module importing them, and Kiwi's input, use these instead.
 import GraphemeSplitter from 'grapheme-splitter';
 import * as config from '../config.js';
+import { makeEmojiObj } from './emojiObject.js';
 
 const graphemeSplitter = new GraphemeSplitter();
 let emojiListMap;
 
 export function matchEmoji(word) {
-    const emojis = this.getEmojis(word);
+    const emojis = getEmojis(word);
     if (!emojis.length) {
         return false;
     }
@@ -46,7 +49,8 @@ export function blockToHtml(block, isSingle, showEmoticons) {
         classes.push('kiwi-messagelist-emoji--single');
     }
     if (emoji.imgProps.className) {
-        classes.push(emoji.imgProps.className);
+        // emoji-node is the class of Kiwi's input emoji element, not for the message list
+        classes.push(...emoji.imgProps.className.split(' ').filter((c) => c !== 'emoji-node'));
     }
     html.push(`class="${classes.join(' ')}"`);
 
@@ -111,29 +115,6 @@ export function getEmojis(word) {
     }
 
     return emojis;
-}
-
-function makeEmojiObj(emojiRaw, match, index) {
-    const emojiObj = {
-        ascii: match,
-        url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-        imgProps: {
-            style: `background-position: ${emojiRaw.getPosition()}; height: 1.2em; vertical-align: -0.3em;`,
-            className: `emoji-set-${config.setting('emojiSet')} emoji-type-image`,
-        },
-        mart: emojiRaw,
-        matchDetail: {
-            index,
-            match,
-        },
-    };
-
-    if (emojiRaw.imageUrl) {
-        emojiObj.url = emojiRaw.imageUrl;
-        emojiObj.imgProps = {};
-    }
-
-    return emojiObj;
 }
 
 function getEmojiListMap(emojiList, emojiIndex) {

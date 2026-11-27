@@ -13,12 +13,14 @@
 
 import { Picker } from 'emoji-mart-vue-fast/src';
 import * as config from '../config.js';
+import { makeEmojiObj } from '../libs/emojiObject.js';
 
 export default {
     components: {
         Picker,
     },
-    props: ['ircinput'],
+    // Replaces Kiwi's components/inputtools/Emoji: ircinput is Kiwi's input (NewIrcInput)
+    props: ['ircinput', 'buffer'],
     computed: {
         emojiIndex() {
             return kiwi['plugin-emojis'].emojiIndex;
@@ -56,23 +58,8 @@ export default {
             return emoji.colons;
         },
         onEmojiSelected(emoji) {
-            if (emoji.imageUrl) {
-                // custom emojis
-                this.ircinput.addImg(
-                    this.getBestAscii(emoji),
-                    emoji.imageUrl,
-                );
-                return;
-            }
-
-            this.ircinput.addImg(
-                this.getBestAscii(emoji),
-                'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-                {
-                    style: `background-position: ${emoji.getPosition()}; height: 1.2em; vertical-align: -0.3em;`,
-                    className: `emoji-set-${config.setting('emojiSet')} emoji-type-image`,
-                },
-            );
+            const ascii = this.getBestAscii(emoji);
+            this.ircinput.addEmoji(makeEmojiObj(emoji, ascii, 0, ascii));
         },
     },
 };
